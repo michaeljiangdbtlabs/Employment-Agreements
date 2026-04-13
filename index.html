@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dbt Labs · Employment Agreements</title>
+  <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .app { min-height: 100vh; background: #f3f4f6; }
+    .header { background: #111827; padding: 20px 24px; }
+    .header-title { color: #fff; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
+    .header-sub { color: #9ca3af; font-size: 13px; margin-top: 2px; }
+    .inner { max-width: 560px; margin: 0 auto; padding: 32px 16px; }
+    .prog { display: flex; align-items: center; gap: 6px; margin-bottom: 24px; }
+    .prog-dot { height: 8px; border-radius: 99px; transition: all 0.2s; }
+    .prog-label { font-size: 12px; color: #6b7280; margin-left: 8px; }
+    .card { background: #fff; border-radius: 16px; border: 1px solid #e5e7eb; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .card-head { padding: 20px 24px; border-bottom: 1px solid #f3f4f6; }
+    .card-step { font-size: 11px; font-weight: 600; color: #f97316; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+    .card-title { font-size: 17px; font-weight: 600; color: #111827; }
+    .card-sub { font-size: 13px; color: #6b7280; margin-top: 4px; }
+    .card-body { padding: 20px 24px; }
+    .text-input { width: 100%; padding: 12px 16px; border-radius: 12px; border: 2px solid #e5e7eb; font-size: 14px; color: #111827; background: #fff; outline: none; transition: border-color 0.15s; font-family: inherit; }
+    .text-input:focus { border-color: #f97316; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; margin-top: 12px; }
+    .pill-ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+    .pill-err { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .opt-btn { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; border: 2px solid #e5e7eb; background: #fff; cursor: pointer; width: 100%; text-align: left; transition: all 0.15s; margin-bottom: 10px; font-family: inherit; }
+    .opt-btn:hover { border-color: #fdba74; background: #fff7ed; }
+    .opt-btn.selected { border-color: #f97316; background: #fff7ed; }
+    .opt-label { font-size: 14px; font-weight: 500; color: #111827; }
+    .opt-check { margin-left: auto; color: #f97316; font-size: 18px; }
+    .cb-label { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px; border: 2px solid #e5e7eb; background: #fff; cursor: pointer; transition: all 0.15s; margin-bottom: 8px; }
+    .cb-label:hover { border-color: #fdba74; }
+    .cb-label.selected { border-color: #f97316; background: #fff7ed; }
+    .cb-box { width: 20px; height: 20px; border-radius: 6px; border: 2px solid #d1d5db; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+    .cb-box.checked { background: #f97316; border-color: #f97316; }
+    .cb-text { font-size: 14px; font-weight: 500; color: #111827; }
+    .cb-sub { font-size: 12px; color: #6b7280; margin-top: 2px; }
+    .nav { padding: 16px 24px; border-top: 1px solid #f3f4f6; display: flex; align-items: center; justify-content: space-between; }
+    .btn-back { padding: 10px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; border: 1px solid #e5e7eb; background: #fff; color: #6b7280; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+    .btn-back:disabled { color: #d1d5db; border-color: #f3f4f6; cursor: not-allowed; }
+    .btn-next { padding: 10px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; background: #f97316; color: #fff; border: none; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+    .btn-next:disabled { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+    .result-header { padding: 20px 24px; border-bottom: 1px solid #f3f4f6; }
+    .result-count { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+    .result-count.ok { color: #16a34a; }
+    .result-count.err { color: #dc2626; }
+    .summary-bar { padding: 12px 24px; background: #f9fafb; border-bottom: 1px solid #f3f4f6; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .summary-label { font-size: 11px; color: #9ca3af; }
+    .tag { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 500; }
+    .tag-gray { background: #f3f4f6; color: #4b5563; border: 1px solid #e5e7eb; }
+    .tag-blue { background: #eff6ff; color: #1d4ed8; }
+    .tag-amber { background: #fffbeb; color: #92400e; }
+    .tag-purple { background: #faf5ff; color: #7e22ce; }
+    .tag-green { background: #f0fdf4; color: #15803d; }
+    .doc-card { border-radius: 12px; border: 1px solid #e5e7eb; padding: 16px; background: #fff; margin-bottom: 10px; }
+    .doc-title { font-weight: 600; font-size: 15px; color: #111827; margin-bottom: 4px; }
+    .doc-updated { font-size: 12px; color: #9ca3af; margin-bottom: 12px; }
+    .doc-link { display: inline-flex; align-items: center; gap: 8px; background: #f97316; color: #fff; font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 8px; text-decoration: none; transition: background 0.15s; }
+    .doc-link:hover { background: #ea6c0a; }
+    .empty { text-align: center; padding: 32px 0; }
+    .empty-icon { font-size: 36px; margin-bottom: 12px; }
+    .empty-msg { font-size: 14px; color: #6b7280; margin-bottom: 4px; }
+    .empty-hint { font-size: 12px; color: #9ca3af; }
+    .footer { text-align: center; font-size: 12px; color: #9ca3af; margin-top: 20px; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const { useState } = React;
+
+const DOCS = {
+  au_base_eq:          { title: "Australia – Base + Equity",                             updated: "Oct 2025",   link: "https://docs.google.com/document/d/1WQ-i3pDrF4GoWZmMBUqX7AyI9GhX15gCfqDgYT7TnZo/edit" },
+  au_var_eq:           { title: "Australia – Variable Pay + Equity",                     updated: "Oct 2025",   link: "https://docs.google.com/document/d/1HzDFkPk3Yfwtzp5CpScJxj_4UUFAQMH2k4HhffQil8Y/edit" },
+  ca_var_eq:           { title: "Canada (Outside Quebec) – Variable Pay + Equity",       updated: "Oct 2025",   link: "https://docs.google.com/document/d/1OmEmfXVCdYIGGKfPBV7En0GqRkGJyztmqWIiQSBarXw/edit" },
+  ca_qc_en:            { title: "Quebec – Offer Letter (English)",                        updated: "—",          link: "https://docs.google.com/document/d/1GoEiAIWh6LD-669YLMFi81lQ7CAkdaopD8EvAIrSkig/edit" },
+  ca_qc_fr:            { title: "Quebec – Lettre d'offre (Français)",                    updated: "—",          link: "https://docs.google.com/document/d/1iQBEL2gJSqKC74mT8O0qERE8Ey68EYJyfS0xgnw7ruM/edit" },
+  fr_38h30:            { title: "France – Executive Contract (38h30)",                    updated: "—",          link: "https://docs.google.com/document/d/1iGK7PiuDLNCAwLcOtUUlhT4bgBhOS1tGrJ-28jegjTw/edit" },
+  fr_forfait:          { title: "France – Executive Contract (Forfait-jours)",            updated: "—",          link: "https://docs.google.com/document/d/1LxSQAFGC8b0eU8TwkLGEIvEnka3TF2p5iw5g2VmwCes/edit" },
+  de_var_eq:           { title: "Germany – Variable Pay + Equity",                       updated: "Oct 2025",   link: "https://docs.google.com/document/d/1LK7LdHi_9yh43EWPXFp5kSm4K5UCMdIhIAAgjzaiy8U/edit" },
+  ie_io_base_eq:       { title: "Ireland In-Office – Base & Equity",                     updated: "Jan 2026",   link: "https://docs.google.com/document/d/1W558HXaprwyldzbuQCZ14TRdFQGBEBljVdcRdOLNlqE/edit" },
+  ie_io_base_eq_bon:   { title: "Ireland In-Office – Base, Equity & Bonus",              updated: "Jan 2026",   link: "https://docs.google.com/document/d/1VlPgLeqbR9aaxsNH7xGrK5QW-DBGTRXC_AcAoTOYC0s/edit" },
+  ie_io_base_var:      { title: "Ireland In-Office – Base & Variable",                   updated: "Jan 2026",   link: "https://docs.google.com/document/d/1QyiS0STteoFft_qqQtGKfwqbd8tB32hOmJACbY1D77A/edit" },
+  ie_io_all:           { title: "Ireland In-Office – Base, Variable, Equity & Bonus",    updated: "Jan 2026",   link: "https://docs.google.com/document/d/1HhyTwPy-ms4zPq8OQwsKBIpX2EK_Ojp-yoXJ7WNKkmw/edit" },
+  ie_rem_base_eq:      { title: "Ireland Remote – Base & Equity",                        updated: "Jan 2026",   link: "https://docs.google.com/document/d/1674R7c4Fnrnf7q5UONa8JIVDE7oj3Z7pLNZRkzSpIR0/edit" },
+  ie_rem_base_bon_eq:  { title: "Ireland Remote – Base, Bonus & Equity",                 updated: "Jan 2026",   link: "https://docs.google.com/document/d/1iofpeDFfgGEb-jG6AwnY25ZodfYM645SJFa2IfH4DXY/edit" },
+  nz:                  { title: "New Zealand – Offer Letter",                             updated: "—",          link: "https://docs.google.com/document/d/1jMi2abMNW6hbE9QPbjxlRq9RufAdcg0SKB09E42HyHs/edit" },
+  se:                  { title: "Sweden – Employment Agreement",                          updated: "March 2026", link: "https://docs.google.com/document/d/1nkDrfy84R9Kul5akWx-34YH5tRM-qTC-6Xk0RJ25Ff8/edit" },
+  uk_base_eq:          { title: "UK – Base + Equity",                                    updated: "March 2026", link: "https://docs.google.com/document/d/1b4bqbfVHjiisVn9Ex3qSEpBD5H-V1KIMekAbb-iD0N4/edit" },
+  uk_base_eq_bon:      { title: "UK – Base + Equity + Bonus",                            updated: "March 2026", link: "https://docs.google.com/document/d/1a73gIgsXgFJCfetT5xDarNhkiFs7h2SWnoD1klZsK84/edit" },
+  uk_comm_eq:          { title: "UK – Commission + Equity",                               updated: "March 2026", link: "https://docs.google.com/document/d/1SEyMY7kV8VI729DIm0MAyraOM2G2n36rVs_jTm4gEa4/edit" },
+  uk_comm_eq_bon:      { title: "UK – Commission + Equity + Bonus",                      updated: "Jan 2026",   link: "https://docs.google.com/document/d/1EEC8kYRZDABi8fsdvnDrYdHhIG-DglpzjWTnp0NF_B0/edit" },
+  us_std_base_eq:      { title: "US Standard – Base + Equity",                           updated: "April 2026", link: "https://docs.google.com/document/d/1Eb0cueNOE3JjLpETCo6VV1JwjyyM8XzrjY935gV0e4M/edit" },
+  us_std_base_bon_eq:  { title: "US Standard – Base + Bonus + Equity",                   updated: "Oct 2025",   link: "https://docs.google.com/document/d/1bXlrtM_TYpDbs3pqKPkcjvUsu3Aka6JZWxvNmo3Ua9k/edit" },
+  us_std_var_eq:       { title: "US Standard – Variable Pay + Equity",                   updated: "April 2026", link: "https://docs.google.com/document/d/1fuZ8JeVLv7NfMseR7RZanboVfxL1-bOWH3Id1oLTgFg/edit" },
+  us_std_var_bon_eq:   { title: "US Standard – Variable Pay + Bonus + Equity",           updated: "April 2026", link: "https://docs.google.com/document/d/15_tinVyKpfYxR8IUD_y-pjKseIqnbOkCdFLBnqpjPQE/edit" },
+  us_ca_base_eq:       { title: "US California – Base + Equity",                         updated: "April 2026", link: "https://docs.google.com/document/d/11gDz7ReU6NixwgmG5kJHo-_nbjojLeLWVmZgRkMNCEU/edit" },
+  us_ca_var_eq:        { title: "US California – Variable Pay + Equity",                 updated: "April 2026", link: "https://docs.google.com/document/d/1IkRlT1mQLb08mcUu6PgABr31NyMx9GCYy1_YBHShS1E/edit" },
+  us_ca_var_bon_eq:    { title: "US California – Variable Pay + Bonus + Equity",         updated: "April 2026", link: "https://docs.google.com/document/d/1v6UvG4LG1c3bW9N5aIR63QgHJ6-JKA5hTqD_PExjTio/edit" },
+  us_austin_var_eq:    { title: "US Austin In-Office – Variable Pay + Equity",           updated: "Oct 2025",   link: "https://docs.google.com/document/d/1Igec6KscPHcV9n-kULA5tJp7Gb1dYJvW5RK2D6-F9Dg/edit" },
+  us_austin_var_bon_eq:{ title: "US Austin In-Office – Variable Pay + Bonus + Equity",   updated: "Oct 2025",   link: "https://docs.google.com/document/d/1hSRG54kqN9nMipx5NAzBjnhmIjzb-_a4cjHAdhmwDxo/edit" },
+  us_nyc_var_eq:       { title: "US NYC In-Office – Variable Pay + Equity",              updated: "Oct 2025",   link: "https://docs.google.com/document/d/1LYAx9XFGgLghf6JoPbI7P-3UYzFncwdpceQ-Ok0vk0Q/edit" },
+  us_nyc_var_bon_eq:   { title: "US NYC In-Office – Variable Pay + Bonus + Equity",      updated: "Oct 2025",   link: "https://docs.google.com/document/d/113lUH_6M4ceElMvgBKchDpnLEEmu-zX0WAO-zDMDm14/edit" },
+};
+
+function normalizeCountry(raw) {
+  if (!raw) return null;
+  const s = raw.trim().toLowerCase().replace(/\./g, "");
+  const map = {
+    australia:"Australia",au:"Australia",aus:"Australia",
+    canada:"Canada",
+    france:"France",fr:"France",
+    germany:"Germany",de:"Germany",deutschland:"Germany",
+    ireland:"Ireland",ie:"Ireland",eire:"Ireland",
+    "new zealand":"New Zealand",nz:"New Zealand",
+    sweden:"Sweden",se:"Sweden",
+    "united kingdom":"United Kingdom",uk:"United Kingdom",england:"United Kingdom",britain:"United Kingdom",gb:"United Kingdom","great britain":"United Kingdom",
+    "united states":"United States",us:"United States",usa:"United States",america:"United States","the us":"United States",
+  };
+  return map[s] || null;
+}
+
+function normalizeState(raw) {
+  if (!raw) return null;
+  const s = raw.trim().toLowerCase();
+  const map = {
+    california:"california",ca:"california",
+    texas:"texas",tx:"texas",austin:"texas","austin tx":"texas","austin, tx":"texas",
+    "new york":"new_york",ny:"new_york","new york city":"new_york",nyc:"new_york",
+  };
+  return map[s] || "other";
+}
+
+const STATE_LABEL = { california:"California", texas:"Texas", new_york:"New York", other:"Other US State" };
+
+const FOLLOW_UP_CONFIG = {
+  Ireland: { q:"What is the work arrangement?", opts:[{id:"inoffice",label:"In-Office",icon:"🏢"},{id:"remote",label:"Remote",icon:"🏡"}] },
+  Canada:  { q:"Which province?",               opts:[{id:"quebec",label:"Quebec",icon:"⚜️"},{id:"other",label:"Outside Quebec",icon:"🍁"}] },
+  France:  { q:"What is the work schedule type?",opts:[{id:"38h30",label:"38h30 – Standard hours",icon:"🕐"},{id:"forfait",label:"Forfait-jours – Day rate",icon:"📅"}] },
+};
+
+const COMP_OPTS = [
+  { id:"variable", label:"Variable Pay / Commission", sub:"OTE-based or commission structure", icon:"📈" },
+  { id:"bonus",    label:"Bonus",                     sub:"Performance or discretionary bonus", icon:"🎯" },
+  { id:"equity",   label:"Equity",                    sub:"Stock options or RSUs",              icon:"📊" },
+];
+
+function findTemplate({ normCountry, normState, followUp, inPerson, comp }) {
+  const has = c => comp.includes(c);
+  const V=has("variable"), Bn=has("bonus"), E=has("equity");
+  switch(normCountry) {
+    case "Australia":    if(V&&E) return [DOCS.au_var_eq]; return [DOCS.au_base_eq];
+    case "Canada":       if(followUp==="quebec") return [DOCS.ca_qc_en,DOCS.ca_qc_fr]; if(V&&E) return [DOCS.ca_var_eq]; break;
+    case "France":       return [followUp==="forfait"?DOCS.fr_forfait:DOCS.fr_38h30];
+    case "Germany":      if(V&&E) return [DOCS.de_var_eq]; break;
+    case "Ireland":
+      if(followUp==="inoffice") {
+        if(V&&E&&Bn) return [DOCS.ie_io_all];
+        if(E&&Bn)    return [DOCS.ie_io_base_eq_bon];
+        if(V)        return [DOCS.ie_io_base_var];
+        return [DOCS.ie_io_base_eq];
+      } else {
+        if(E&&Bn) return [DOCS.ie_rem_base_bon_eq];
+        return [DOCS.ie_rem_base_eq];
+      }
+    case "New Zealand":  return [DOCS.nz];
+    case "Sweden":       return [DOCS.se];
+    case "United Kingdom":
+      if(V&&E&&Bn) return [DOCS.uk_comm_eq_bon];
+      if(V&&E)     return [DOCS.uk_comm_eq];
+      if(E&&Bn)    return [DOCS.uk_base_eq_bon];
+      return [DOCS.uk_base_eq];
+    case "United States":
+      if(normState==="california") {
+        if(V&&Bn&&E) return [DOCS.us_ca_var_bon_eq];
+        if(V&&E)     return [DOCS.us_ca_var_eq];
+        return [DOCS.us_ca_base_eq];
+      } else if(normState==="texas"&&inPerson==="yes") {
+        if(V&&Bn&&E) return [DOCS.us_austin_var_bon_eq];
+        if(V&&E)     return [DOCS.us_austin_var_eq];
+        if(Bn&&E)    return [DOCS.us_std_base_bon_eq];
+        return [DOCS.us_std_base_eq];
+      } else if(normState==="new_york"&&inPerson==="yes") {
+        if(V&&Bn&&E) return [DOCS.us_nyc_var_bon_eq];
+        if(V&&E)     return [DOCS.us_nyc_var_eq];
+        if(Bn&&E)    return [DOCS.us_std_base_bon_eq];
+        return [DOCS.us_std_base_eq];
+      } else {
+        if(V&&Bn&&E) return [DOCS.us_std_var_bon_eq];
+        if(V&&E)     return [DOCS.us_std_var_eq];
+        if(Bn&&E)    return [DOCS.us_std_base_bon_eq];
+        return [DOCS.us_std_base_eq];
+      }
+    default: break;
+  }
+  return [];
+}
+
+function computePath(normCountry, normState, followUp) {
+  const p = ["country"];
+  if (!normCountry) return [...p,"result"];
+  if (normCountry==="United States") {
+    p.push("state");
+    if(["texas","new_york"].includes(normState)) p.push("inperson");
+    p.push("comp");
+  } else if (FOLLOW_UP_CONFIG[normCountry]) {
+    p.push("followup");
+    const skips = normCountry==="France"||(normCountry==="Canada"&&followUp==="quebec");
+    if(!skips) p.push("comp");
+  } else if (!["New Zealand","Sweden"].includes(normCountry)) {
+    p.push("comp");
+  }
+  p.push("result");
+  return p;
+}
+
+function nextStepKey(current, {normCountry,normState,followUp}) {
+  if(current==="country")  { if(normCountry==="United States") return "state"; if(FOLLOW_UP_CONFIG[normCountry]) return "followup"; if(["New Zealand","Sweden"].includes(normCountry)) return "result"; return "comp"; }
+  if(current==="state")    return ["texas","new_york"].includes(normState)?"inperson":"comp";
+  if(current==="followup") { if(normCountry==="Canada"&&followUp==="quebec") return "result"; if(normCountry==="France") return "result"; return "comp"; }
+  if(current==="inperson") return "comp";
+  if(current==="comp")     return "result";
+  return "result";
+}
+
+function Checkmark() {
+  return React.createElement('svg',{width:12,height:10,viewBox:"0 0 12 10",fill:"none"},
+    React.createElement('path',{d:"M1 5L4.5 8.5L11 1.5",stroke:"white",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"})
+  );
+}
+
+function App() {
+  const [history,setHistory] = useState(["country"]);
+  const [countryRaw,setCountryRaw] = useState("");
+  const [stateRaw,setStateRaw]     = useState("");
+  const [followUp,setFollowUp]     = useState("");
+  const [inPerson,setInPerson]     = useState("");
+  const [comp,setComp]             = useState([]);
+
+  const step        = history[history.length-1];
+  const normCountry = normalizeCountry(countryRaw);
+  const normState   = normalizeState(stateRaw);
+  const path        = computePath(normCountry,normState,followUp);
+  const stepIndex   = path.indexOf(step);
+
+  function goNext()  { setHistory(h=>[...h,nextStepKey(step,{normCountry,normState,followUp})]); }
+  function goBack()  { if(history.length>1) setHistory(h=>h.slice(0,-1)); }
+  function reset()   { setHistory(["country"]); setCountryRaw(""); setStateRaw(""); setFollowUp(""); setInPerson(""); setComp([]); }
+  function toggleComp(id) { setComp(c=>c.includes(id)?c.filter(x=>x!==id):[...c,id]); }
+
+  function canProceed() {
+    if(step==="country")  return !!normCountry;
+    if(step==="state")    return stateRaw.trim().length>0;
+    if(step==="followup") return !!followUp;
+    if(step==="inperson") return !!inPerson;
+    return true;
+  }
+
+  const results = step==="result" ? findTemplate({normCountry,normState,followUp,inPerson,comp}) : [];
+  const followUpLabel = FOLLOW_UP_CONFIG[normCountry]?.opts.find(o=>o.id===followUp)?.label;
+  const nextIsResult  = nextStepKey(step,{normCountry,normState,followUp})==="result";
+
+  const COMP_TAG = {
+    variable:["tag tag-amber","Variable / Commission"],
+    bonus:   ["tag tag-purple","Bonus"],
+    equity:  ["tag tag-green","Equity"],
+  };
+
+  return React.createElement('div',{className:"app"},
+    React.createElement('div',{className:"header"},
+      React.createElement('div',{className:"header-title"},"dbt Labs · Employment Agreements"),
+      React.createElement('div',{className:"header-sub"},"Global Talent Acquisition · Template Selector")
+    ),
+    React.createElement('div',{className:"inner"},
+      step!=="result" && React.createElement('div',{className:"prog"},
+        path.filter(s=>s!=="result").map((s,i)=>
+          React.createElement('div',{key:s,className:"prog-dot",style:{
+            background: i<stepIndex?"#f97316":i===stepIndex?"#fb923c":"#e5e7eb",
+            width: i<stepIndex?"20px":i===stepIndex?"28px":"8px"
+          }})
+        ),
+        React.createElement('span',{className:"prog-label"},`Step ${stepIndex+1} of ${path.length-1}`)
+      ),
+      React.createElement('div',{className:"card"},
+
+        step==="country" && React.createElement(React.Fragment,null,
+          React.createElement('div',{className:"card-head"},
+            React.createElement('div',{className:"card-step"},"Step 1"),
+            React.createElement('div',{className:"card-title"},"What country is the prospect located in?"),
+            React.createElement('div',{className:"card-sub"},"Type a country name or abbreviation.")
+          ),
+          React.createElement('div',{className:"card-body"},
+            React.createElement('input',{className:"text-input",autoFocus:true,value:countryRaw,placeholder:"e.g. United States, UK, Australia…",
+              onChange:e=>{setCountryRaw(e.target.value);setStateRaw("");setFollowUp("");setInPerson("");setComp([]);},
+              onKeyDown:e=>e.key==="Enter"&&canProceed()&&goNext()
+            }),
+            countryRaw && React.createElement('div',{className:`pill ${normCountry?"pill-ok":"pill-err"}`},
+              normCountry?`Recognized as ${normCountry}`:"Country not found — try a different spelling"
+            )
+          )
+        ),
+
+        step==="state" && React.createElement(React.Fragment,null,
+          React.createElement('div',{className:"card-head"},
+            React.createElement('div',{className:"card-step"},"Step 2 · United States"),
+            React.createElement('div',{className:"card-title"},"Which state is the prospect in?"),
+            React.createElement('div',{className:"card-sub"},"Type the state name or abbreviation.")
+          ),
+          React.createElement('div',{className:"card-body"},
+            React.createElement('input',{className:"text-input",autoFocus:true,value:stateRaw,placeholder:"e.g. California, TX, New York…",
+              onChange:e=>{setStateRaw(e.target.value);setInPerson("");},
+              onKeyDown:e=>e.key==="Enter"&&canProceed()&&goNext()
+            }),
+            stateRaw && React.createElement('div',{className:"pill pill-ok"},
+              STATE_LABEL[normState],
+              ["texas","new_york"].includes(normState)&&React.createElement('span',{style:{fontWeight:400,color:"#16a34a"}}," · will ask about in-person next")
+            )
+          )
+        ),
+
+        step==="inperson" && React.createElement(React.Fragment,null,
+          React.createElement('div',{className:"card-head"},
+            React.createElement('div',{className:"card-step"},normState==="texas"?"Texas":"New York"),
+            React.createElement('div',{className:"card-title"},"Is this an in-person role?"),
+            React.createElement('div',{className:"card-sub"},normState==="texas"?"In-person roles in Texas use the Austin In-Office template.":"In-person roles in New York use the NYC In-Office template.")
+          ),
+          React.createElement('div',{className:"card-body"},
+            [{id:"yes",label:"Yes – In-Person",icon:"🏢"},{id:"no",label:"No – Remote / Hybrid",icon:"🏡"}].map(o=>
+              React.createElement('button',{key:o.id,className:`opt-btn ${inPerson===o.id?"selected":""}`,onClick:()=>setInPerson(o.id)},
+                React.createElement('span',{style:{fontSize:20}},o.icon),
+                React.createElement('span',{className:"opt-label"},o.label),
+                inPerson===o.id&&React.createElement('span',{className:"opt-check"},"✓")
+              )
+            )
+          )
+        ),
+
+        step==="followup" && FOLLOW_UP_CONFIG[normCountry] && React.createElement(React.Fragment,null,
+          React.createElement('div',{className:"card-head"},
+            React.createElement('div',{className:"card-step"},normCountry),
+            React.createElement('div',{className:"card-title"},FOLLOW_UP_CONFIG[normCountry].q)
+          ),
+          React.createElement('div',{className:"card-body"},
+            FOLLOW_UP_CONFIG[normCountry].opts.map(o=>
+              React.createElement('button',{key:o.id,className:`opt-btn ${followUp===o.id?"selected":""}`,onClick:()=>setFollowUp(o.id)},
+                React.createElement('span',{style:{fontSize:20}},o.icon),
+                React.createElement('span',{className:"opt-label"},o.label),
+                followUp===o.id&&React.createElement('span',{className:"opt-check"},"✓")
+              )
+            )
+          )
+        ),
+
+        step==="comp" && React.createElement(React.Fragment,null,
+          React.createElement('div',{className:"card-head"},
+            React.createElement('div',{className:"card-step"},"Compensation"),
+            React.createElement('div',{className:"card-title"},"In addition to base salary, what other components apply?"),
+            React.createElement('div',{className:"card-sub"},"Select all that apply, or proceed for base salary only.")
+          ),
+          React.createElement('div',{className:"card-body"},
+            COMP_OPTS.map(o=>{
+              const sel=comp.includes(o.id);
+              return React.createElement('label',{key:o.id,className:`cb-label ${sel?"selected":""}`,onClick:()=>toggleComp(o.id)},
+                React.createElement('div',{className:`cb-box ${sel?"checked":""}`},sel&&React.createElement(Checkmark)),
+                React.createElement('span',{style:{fontSize:20}},o.icon),
+                React.createElement('div',null,
+                  React.createElement('div',{className:"cb-text"},o.label),
+                  React.createElement('div',{className:"cb-sub"},o.sub)
+                )
+              );
+            })
+          )
+        ),
+
+        step==="result" && React.createElement(React.Fragment,null,
+          React.createElement('div',{className:"result-header"},
+            React.createElement('div',{className:`result-count ${results.length>0?"ok":"err"}`},
+              results.length>0?`${results.length} template${results.length>1?"s":""} found`:"No exact match"
+            ),
+            React.createElement('div',{className:"card-title"},
+              results.length>0?"Recommended Agreement Template":"No template found for this combination"
+            )
+          ),
+          React.createElement('div',{className:"summary-bar"},
+            React.createElement('span',{className:"summary-label"},"Selections:"),
+            normCountry&&React.createElement('span',{className:"tag tag-gray"},normCountry),
+            React.createElement('span',{className:"tag tag-blue"},"Base Salary"),
+            normState&&normState!=="other"&&React.createElement('span',{className:"tag tag-gray"},STATE_LABEL[normState]),
+            inPerson&&React.createElement('span',{className:"tag tag-gray"},inPerson==="yes"?"In-Person":"Remote / Hybrid"),
+            followUpLabel&&React.createElement('span',{className:"tag tag-gray"},followUpLabel),
+            comp.map(c=>React.createElement('span',{key:c,className:COMP_TAG[c][0]},COMP_TAG[c][1]))
+          ),
+          React.createElement('div',{className:"card-body"},
+            results.length>0 ? results.map((doc,i)=>
+              React.createElement('div',{key:i,className:"doc-card"},
+                React.createElement('div',{className:"doc-title"},doc.title),
+                doc.updated!=="—"&&React.createElement('div',{className:"doc-updated"},`Last updated: ${doc.updated}`),
+                React.createElement('a',{className:"doc-link",href:doc.link,target:"_blank",rel:"noreferrer"},
+                  React.createElement('svg',{width:14,height:14,viewBox:"0 0 16 16",fill:"none"},
+                    React.createElement('path',{d:"M6 2H3a1 1 0 00-1 1v10a1 1 0 001 1h10a1 1 0 001-1V9",stroke:"white",strokeWidth:1.5,strokeLinecap:"round"}),
+                    React.createElement('path',{d:"M9 2h5v5M14 2L8 8",stroke:"white",strokeWidth:1.5,strokeLinecap:"round",strokeLinejoin:"round"})
+                  ),
+                  "Open in Google Drive"
+                )
+              )
+            ) : React.createElement('div',{className:"empty"},
+              React.createElement('div',{className:"empty-icon"},"🔍"),
+              React.createElement('div',{className:"empty-msg"},"No template matches this combination."),
+              React.createElement('div',{className:"empty-hint"},"This comp structure may not have a template yet, or may require HR review.")
+            )
+          )
+        ),
+
+        React.createElement('div',{className:"nav"},
+          React.createElement('button',{className:"btn-back",disabled:step==="country",onClick:step==="result"?reset:goBack},
+            step==="result"?"← Start Over":"← Back"
+          ),
+          step!=="result"&&React.createElement('button',{className:"btn-next",disabled:!canProceed(),onClick:goNext},
+            nextIsResult?"Find Template →":"Next →"
+          )
+        )
+      ),
+      React.createElement('div',{className:"footer"},"dbt Labs Global Talent Acquisition · Agreement index as of April 2026")
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>
